@@ -1,6 +1,10 @@
 # ❄ WinterGate — интерактивная форма авторизации
 
-Сквозной учебный проект по веб-разработке (НИУ ВШЭ). На этом этапе реализована первая часть — **нативные технологии**: интерактивная форма входа на чистых HTML, CSS и JavaScript, без фреймворков, сборщиков и сторонних библиотек.
+Сквозной учебный проект по веб-разработке (НИУ ВШЭ). В репозитории последовательно развиваются три версии одной формы авторизации:
+
+- **`native/`** — этап 1, нативные HTML, CSS и JavaScript без сборщиков и библиотек (готово).
+- **`infra/`** — этап 2, та же форма на TypeScript с инфраструктурой: npm, Node 24 LTS, Vite, ESLint, Prettier, Vitest (готово).
+- **`framework/`** — этап 3, версия с фреймворком (следующий этап).
 
 Репозиторий: [github.com/DVLadAl/web-login](https://github.com/DVLadAl/web-login)
 
@@ -8,32 +12,53 @@
 
 ## 🚀 Как запустить и посмотреть
 
-### Вариант 1. Открыть файл напрямую
+### Этап 1 — `native/`
 
-Склонируйте репозиторий и откройте `native/index.html` в любом современном браузере (Chrome, Firefox, Edge, Safari):
+Склонируйте репозиторий:
 
 ```bash
 git clone git@github.com:DVLadAl/web-login.git
 cd web-login
 ```
 
-Затем откройте файл `native/index.html` двойным кликом.
+**Вариант 1.** Откройте файл `native/index.html` двойным кликом в любом современном браузере (Chrome, Firefox, Edge, Safari).
 
-> Некоторые браузеры и встроенные превью изолируют `localStorage` для `file://`-страниц. Чтобы сохранение сессии гарантированно работало, запустите локальный сервер (вариант 2).
+> Некоторые браузеры и встроенные превью изолируют `localStorage` для `file://`-страниц. Чтобы сохранение сессии гарантированно работало, используйте локальный сервер.
 
-### Вариант 2. Локальный сервер (рекомендуется)
-
-Из корня репозитория выполните:
+**Вариант 2 (рекомендуется).** Из корня репозитория выполните:
 
 ```bash
 python -m http.server 8000
 ```
 
-и откройте в браузере: <http://localhost:8000/native/>
+и откройте в браузере: <http://localhost:8000/native/>. Подойдёт и расширение **Live Server** в VS Code.
 
-Подойдёт и расширение **Live Server** в VS Code.
+### Этап 2 — `infra/`
 
-### Демо-доступ
+Требуются Node.js 24.24.0 LTS (версия зафиксирована в `.nvmrc`) и npm 11.21.3. Проект рассчитан в первую очередь на Unix-системы (Linux, macOS, Git Bash в Windows):
+
+```bash
+cd infra
+nvm install      # установит версию Node из .nvmrc (24.24.0)
+nvm use          # переключится на неё
+npm ci           # установка зависимостей строго по package-lock.json
+npm run serve    # дев-сервер Vite: http://localhost:5173/
+```
+
+Сборка и проверки:
+
+```bash
+npm run typecheck      # tsc --noEmit
+npm run lint           # ESLint
+npm run format:check   # проверка форматирования Prettier
+npm test               # юнит-тесты Vitest
+npm run build          # проверка типов + сборка в dist/
+npm run preview        # просмотр собранного dist/ на http://localhost:4173/
+```
+
+Подробности по командам и инструментам — в разделе [«Этап 2. Подключаем инфраструктуру»](#этап-2-подключаем-инфраструктуру-24-балла) и в [`infra/README.md`](./infra/README.md).
+
+### Демо-доступ (одинаков для всех этапов)
 
 | Поле | Значение |
 | --- | --- |
@@ -53,14 +78,26 @@ web-login/
 │   ├── styles.css          # Стили, анимации, адаптивность
 │   ├── script.js           # Валидация, вход, хранение, эффекты
 │   └── README.md           # Краткая памятка по папке
-├── infra/                  # Этап 2 — нативные технологии с инфраструктурой (следующий этап)
+├── infra/                  # Этап 2 — TypeScript + Vite + ESLint + Prettier + Vitest (готово)
+│   ├── index.html          # Разметка (подключает /src/main.ts)
+│   ├── src/                # Типизированные модули приложения и styles.css
+│   ├── tests/              # 42 юнит- и DOM-теста (Vitest + jsdom)
+│   ├── package.json        # Скрипты serve/build/lint/format/test и engines
+│   ├── package-lock.json   # Зафиксированное дерево зависимостей
+│   ├── tsconfig.json       # Строгая конфигурация TypeScript
+│   ├── eslint.config.js    # Flat-конфиг ESLint + typescript-eslint
+│   ├── vite.config.ts      # Конфигурация Vite и Vitest
+│   ├── .nvmrc              # Фиксация версии Node.js 24.24.0
+│   └── README.md           # Краткая инструкция по папке
 ├── framework/              # Этап 3 — разработка с фреймворком (следующий этап)
 └── README.md               # Этот файл
 ```
 
 ---
 
-## ✅ Что реализовано
+## Этап 1. Нативные технологии (27+ баллов)
+
+### ✅ Что реализовано
 
 ### HTML (10 баллов)
 
@@ -201,7 +238,139 @@ web-login/
 
 ---
 
+## Этап 2. Подключаем инфраструктуру (24 балла)
+
+Проект этапа лежит в папке [`infra/`](./infra). Код `native/` не изменялся — это отдельная зафиксированная версия первого этапа. Форма в `infra/` выглядит и работает так же, как нативная, но переписана на TypeScript и собирается современным инструментарием. Проект ориентирован в первую очередь на Unix-системы (Linux/macOS/Git Bash): все команды кросс-платформенные, переводы строк LF, конфигурация в ESM.
+
+### 📁 Структура `infra/`
+
+```text
+infra/
+├── index.html              # Разметка (та же, что в native, но подключает /src/main.ts)
+├── src/
+│   ├── main.ts             # Точка входа: стили + инициализация
+│   ├── types.ts            # Типы данных приложения
+│   ├── validation.ts       # Валидация email и пароля
+│   ├── auth.ts             # Демо-пользователь, проверка данных, имитация запроса
+│   ├── storage.ts          # localStorage/sessionStorage, чтение/запись/очистка
+│   ├── dom.ts              # Типизированный поиск элементов по id
+│   ├── effects.ts          # Снегопад, конфетти, тост, пасхалка
+│   ├── form.ts             # Сценарий формы: вход, выход, восстановление сессии
+│   └── styles.css          # Стили (перенесены из native)
+├── tests/
+│   ├── validation.test.ts  # Правила email и пароля
+│   ├── auth.test.ts        # Демо-пара и задержка simulateLogin
+│   ├── storage.test.ts     # localStorage/sessionStorage и повреждённые данные
+│   ├── form.test.ts        # Интеграционные DOM-тесты формы (jsdom)
+│   ├── effects.test.ts     # Снежинки, конфетти, тост, пасхалка
+│   └── helpers.ts          # Загрузка index.html в jsdom и заглушка matchMedia
+├── .nvmrc                  # Фиксация версии Node.js: 24.24.0
+├── .prettierrc.json        # Конфигурация Prettier
+├── .prettierignore
+├── .editorconfig           # Единые отступы и LF для редакторов
+├── .gitattributes          # Переводы строк LF
+├── eslint.config.js        # Flat-конфиг ESLint
+├── tsconfig.json           # Строгая конфигурация TypeScript
+├── vite.config.ts          # Конфигурация Vite и Vitest
+├── package.json            # Скрипты и engines
+├── package-lock.json       # Зафиксированное дерево зависимостей
+└── README.md               # Краткая инструкция по папке
+```
+
+### ✅ Чек-лист этапа 2
+
+- **Менеджер пакетов (3 б.)** — npm; `package.json` и `package-lock.json`, версия npm зафиксирована в `engines` и `packageManager`.
+- **Фиксация версии Node.js (2 б.)** — `.nvmrc` с `24.24.0` и ограничение в `engines.node`.
+- **TypeScript (4 б.)** — установлен `typescript`, строгий `tsconfig.json`, типы данных описаны в `src/types.ts` и `src/dom.ts`, команда `typecheck` (`tsc --noEmit`), проверка типов также встроена в `build`.
+- **Сборщик (4 б.)** — Vite: команды `serve` (дев-сервер) и `build` (сборка в `dist/`), плюс `preview`.
+- **Линтер (3 б.)** — ESLint 10 (flat config) + `typescript-eslint` (`strictTypeChecked` и `stylisticTypeChecked`) + `@eslint/js` + `eslint-config-prettier`; команды `lint` и `lint:fix`.
+- **Форматтер (3 б.)** — Prettier с `.prettierrc.json` и `.prettierignore`; команды `format` (проверка и автоисправление) и `format:check` (только проверка).
+- **Юнит-тестирование (5 б.)** — Vitest + jsdom + `@vitest/coverage-v8`; 42 теста в 5 файлах, покрытие около 95% строк; команды `test`, `test:watch`, `test:coverage`.
+
+### ❓ Почему выбран npm?
+
+- npm идёт в комплекте с Node.js — не нужно отдельно устанавливать пакетный менеджер, что важно для чистого Unix-окружения и проверяющего.
+- `package-lock.json` фиксирует точное дерево зависимостей, а `npm ci` воспроизводимо устанавливает его на другой машине и в CI.
+- Проект не является монорепозиторием, поэтому скорость pnpm и Workspaces не дают выигрыша, а yarn требует отдельной установки через corepack.
+- npm 11.21.3 поддерживает поля `engines` и `packageManager`, что позволяет зафиксировать версию самого менеджера пакетов.
+
+### ❓ Как зафиксирована версия Node.js?
+
+- В `infra/.nvmrc` указана точная версия `24.24.0` (актуальная LTS-линия Krypton). `nvm use` / `nvm install` (а также `fnm use`) читают этот файл автоматически.
+- В `package.json` продублировано ограничение `"engines": { "node": ">=24.24.0 <25", "npm": ">=11.21.3 <12" }` и поле `"packageManager": "npm@11.21.3"`.
+- Выбрана ветка 24 LTS как современная поддерживаемая версия с длительным сроком поддержки; она же указана в `framework/.nvmrc`, чтобы версии Node на этапах не расходились.
+
+### ❓ Почему такая конфигурация TypeScript?
+
+За основу взят официальный шаблон Vite `vanilla-ts` (`target: ES2022`, `module: ESNext`, `moduleResolution: bundler`, `noEmit`, `isolatedModules`, `verbatimModuleSyntax`) и ужесточены проверки:
+
+- `strict: true` — включает `strictNullChecks`, `noImplicitAny`, `strictFunctionTypes` и другие базовые проверки;
+- `noUncheckedIndexedAccess: true` — обращение по индексу или ключу даёт `T | undefined` (например, в `pickRandom` пришлось явно обработать возможный `undefined`);
+- `exactOptionalPropertyTypes: true` — нельзя передать `undefined` туда, где свойство объявлено необязательным;
+- `noUnusedLocals`, `noUnusedParameters` — запрещают неиспользуемые переменные и параметры;
+- `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noImplicitOverride` — исключают случайные ошибки в ветвлениях и наследовании;
+- `noPropertyAccessFromIndexSignature` — требует явного `record['email']` при работе с индексными сигнатурами, что делает обращения к `Record<string, unknown>` безопаснее;
+- `erasableSyntaxOnly` — запрещает `enum`, `namespace` и parameter properties, чтобы код оставался совместимым с быстрой сборкой и `isolatedModules`;
+- `verbatimModuleSyntax` — требует `import type` для типов и не даёт случайно импортировать типы как значения;
+- `skipLibCheck` ускоряет проверку, не проверяя `.d.ts` зависимостей; `types: ['vite/client', 'node']` нужен для `?raw`-импорта HTML в тестах и для конфигурационных файлов.
+
+Типы данных описаны в `src/types.ts`: `StorageName`, `UserCredentials`, `SessionPayload`, `StoredSession`, `FormStatusType`, `FieldValidator`, `SessionStorages`. В `src/dom.ts` объявлена карта `ElementById`, сопоставляющая id элементов с конкретными DOM-типами (`HTMLInputElement`, `HTMLFormElement`, `HTMLButtonElement` и т. д.), поэтому `getById('email')` сразу возвращает `HTMLInputElement` без ручных приведений. Команда проверки — `npm run typecheck` (`tsc --noEmit`); она же выполняется перед сборкой в `npm run build`.
+
+### ❓ Почему выбран сборщик Vite?
+
+- Нативный ESM dev-сервер с мгновенной горячей заменой модулей: правки в TypeScript и CSS видны сразу, без полной пересборки.
+- TypeScript, CSS и HTML поддерживаются из коробки, конфигурация минимальна (`base: './'`, порты 5173 и 4173).
+- Продакшен-сборка даёт минифицированные файлы с хешами в именах, а `base: './'` позволяет открывать `dist/` из любой подпапки.
+- Vite — естественная база для Vitest: тесты используют тот же конфиг и ту же трансформацию TypeScript и HTML (`?raw`), не нужно поддерживать два пайплайна.
+- Альтернативы (webpack) требуют заметно больше конфигурации, а esbuild сам по себе не даёт дев-сервера с HMR и удобной работы с HTML, как у Vite.
+
+### ❓ Почему такая конфигурация ESLint?
+
+- ESLint 10 и flat config (`eslint.config.js`) — актуальный формат конфигурации без `.eslintrc` и плагинов совместимости.
+- `typescript-eslint` в наборах `strictTypeChecked` и `stylisticTypeChecked` — максимально строгие type-aware правила: ловят «висящие» промисы, лишние условия, небезопасные `any`, несогласованные типы импортов и т. п.
+- `@eslint/js` (`recommended`) даёт базовые правила JavaScript, `globals` — корректные глобальные переменные браузера и Node.
+- Для JS-файлов (`eslint.config.js`) type-aware правила отключены через `disableTypeChecked`, так как они не входят в `tsconfig.json`.
+- `eslint-config-prettier` подключён последним и отключает стилевые правила ESLint, конфликтующие с Prettier: линтер отвечает за качество кода, форматтер — за оформление.
+- Дополнительно настроены `consistent-type-imports` (обязательные `import type`), `no-unused-vars` с разрешённым префиксом `_` и `restrict-template-expressions` с разрешёнными числами.
+
+Команды: `npm run lint` — проверка, `npm run lint:fix` — автоисправление.
+
+### ❓ Почему такая конфигурация Prettier?
+
+Prettier выбран как единый форматтер для TypeScript, CSS, HTML, JSON и Markdown: он снимает споры о стиле и поддерживается большинством редакторов. В `.prettierrc.json`:
+
+- `tabWidth: 4` — совпадает с оформлением `native/` (4 пробела в CSS и JS), `printWidth: 100`;
+- `singleQuote: true`, `semi: true`, `trailingComma: 'all'`, `arrowParens: 'always'` — предсказуемый единообразный стиль TypeScript;
+- `endOfLine: 'lf'` — проект в первую очередь для Unix-систем (продублировано в `.editorconfig` и `.gitattributes`);
+- для JSON, Markdown и YAML отступ 2 пробела;
+- `.prettierignore` исключает `node_modules`, `dist`, `coverage` и `package-lock.json`;
+- `eslint-config-prettier` снимает конфликты между ESLint и Prettier.
+
+Команды: `npm run format` — проверить и автоисправить форматирование (`prettier --write .`), `npm run format:check` — только проверить без изменений (`prettier --check .`).
+
+### ❓ Почему выбран Vitest и такая конфигурация тестирования?
+
+- Vitest использует тот же Vite-пайплайн: TypeScript, ESM и импорт `index.html?raw` работают без отдельного транспилятора и `ts-jest`.
+- API совместим с Jest (`describe`, `it`, `expect`, `vi`), но запуск и изоляция тестов быстрее.
+- В `vite.config.ts` в секции `test` задано: `environment: 'jsdom'` (нужен DOM для тестов формы и эффектов), `include: ['tests/**/*.test.ts']`, `restoreMocks: true` (моки автоматически восстанавливаются между тестами).
+- Покрытие собирается через `@vitest/coverage-v8`: `provider: 'v8'`, отчёты `text` и `html` в `coverage/`, учитываются `src/**/*.ts`, кроме точки входа `main.ts` и файла типов `types.ts`.
+- В jsdom нет `window.matchMedia`, поэтому в `tests/helpers.ts` есть простая заглушка, а задержка входа проверяется через `vi.useFakeTimers()`.
+
+Что покрыто тестами (42 теста, 5 файлов, около 95% строк):
+
+- `validation.test.ts` — все правила email и пароля, граничные длины, кириллица;
+- `auth.test.ts` — нормализация email, захардкоженная демо-пара, задержка `simulateLogin`;
+- `storage.test.ts` — выбор `localStorage`/`sessionStorage`, приоритет чтения, повреждённый JSON, неверная структура, очистка, ошибка записи;
+- `form.test.ts` — пустая отправка, валидация по blur/input, загрузка кнопки, неверные данные, успешный вход с конфетти, `sessionStorage` без галочки, восстановление сессии, выход, переключатель пароля, кнопки соцсетей;
+- `effects.test.ts` — снежинки (26 + 48), `prefers-reduced-motion`, конфетти и его удаление после анимации, тост, пасхалка.
+
+Команды: `npm test`, `npm run test:watch`, `npm run test:coverage`.
+
+---
+
 ## 🧪 Проверка вручную
+
+### Этап 1 — `native/`
 
 1. Нажмите «Войти» с пустыми полями — появятся сообщения о необходимости заполнить почту и пароль, фокус перейдёт на почту.
 2. Введите `not-an-email` и `abc` — сработают проверки формата email и длины пароля.
@@ -212,9 +381,15 @@ web-login/
 7. Повторите вход без галочки — данные попадут в `sessionStorage` и исчезнут после закрытия вкладки.
 8. Нажмите на логотип 5 раз подряд — включится «метель» (пасхалка).
 
+### Этап 2 — `infra/`
+
+1. В папке `infra` выполните `npm ci`, затем `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test` — все проверки проходят без ошибок (42 теста).
+2. Запустите `npm run serve` и откройте <http://localhost:5173/> — форма выглядит и работает так же, как `native/`: снежинки, конфетти, пасхалка, вход `student@edu.hse.ru` / `HSE2026!`.
+3. Выполните `npm run build` — появится папка `dist/` со сборкой; `npm run preview` покажет её на <http://localhost:4173/>.
+4. `npm run test:coverage` строит отчёт покрытия в `coverage/` (около 95% строк).
+
 ---
 
 ## 🗺 Следующие этапы
 
-- `infra/` — нативные технологии с инфраструктурой (в работе).
-- `framework/` — разработка с фреймворком (в работе).
+- `framework/` — разработка с фреймворком (следующий этап).
