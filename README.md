@@ -4,7 +4,7 @@
 
 - **`native/`** — этап 1, нативные HTML, CSS и JavaScript без сборщиков и библиотек (готово).
 - **`infra/`** — этап 2, та же форма на TypeScript с инфраструктурой: npm, Node 24 LTS, Vite, ESLint, Prettier, Vitest (готово).
-- **`framework/`** — этап 3, версия с фреймворком (следующий этап).
+- **`framework/`** — этап 3, та же форма на React 19 с Zustand, Vite, TypeScript и React Testing Library (готово).
 
 Репозиторий: [github.com/DVLadAl/web-login](https://github.com/DVLadAl/web-login)
 
@@ -58,6 +58,31 @@ npm run preview        # просмотр собранного dist/ на http:/
 
 Подробности по командам и инструментам — в разделе [«Этап 2. Подключаем инфраструктуру»](#этап-2-подключаем-инфраструктуру-24-балла) и в [`infra/README.md`](./infra/README.md).
 
+### Этап 3 — `framework/`
+
+Требуются те же Node.js 24.24.0 LTS и npm 11.21.3:
+
+```bash
+cd framework
+nvm install      # установит версию Node из .nvmrc (24.24.0)
+nvm use
+npm ci           # установка зависимостей строго по package-lock.json
+npm run serve    # дев-сервер Vite: http://localhost:5173/
+```
+
+Сборка и проверки:
+
+```bash
+npm run typecheck      # tsc --noEmit
+npm run lint           # ESLint (+ react-hooks, react-refresh)
+npm run format:check   # проверка форматирования Prettier
+npm test               # 62 теста Vitest + React Testing Library
+npm run build          # проверка типов + сборка в dist/
+npm run preview        # просмотр собранного dist/ на http://localhost:4173/
+```
+
+Подробности — в разделе [«Этап 3. Используем фреймворк»](#этап-3-используем-фреймворк-20-баллов) и в [`framework/README.md`](./framework/README.md).
+
 ### Демо-доступ (одинаков для всех этапов)
 
 | Поле | Значение |
@@ -89,7 +114,26 @@ web-login/
 │   ├── vite.config.ts      # Конфигурация Vite и Vitest
 │   ├── .nvmrc              # Фиксация версии Node.js 24.24.0
 │   └── README.md           # Краткая инструкция по папке
-├── framework/              # Этап 3 — разработка с фреймворком (следующий этап)
+├── framework/              # Этап 3 — React 19 + Zustand + Vite + RTL (готово)
+│   ├── index.html          # Разметка с <div id="root"> и /src/main.tsx
+│   ├── src/
+│   │   ├── components/     # Переиспользуемые React-компоненты
+│   │   ├── hooks/          # useEasterEgg
+│   │   ├── lib/            # Валидация, auth, storage, эффекты, форматирование
+│   │   ├── store/          # Zustand: authStore и uiStore
+│   │   ├── test/           # setup для Vitest + jest-dom
+│   │   ├── App.tsx         # Композиция страницы
+│   │   ├── main.tsx        # Точка входа React
+│   │   ├── styles.css      # Стили, перенесённые из infra
+│   │   └── types.ts        # Типы данных
+│   ├── tests/              # 62 теста (8 файлов, RTL + user-event + jsdom)
+│   ├── package.json        # Скрипты serve/build/lint/format/test и engines
+│   ├── package-lock.json   # Зафиксированное дерево зависимостей
+│   ├── tsconfig.json       # Строгий TypeScript с jsx: react-jsx
+│   ├── eslint.config.js    # Flat-конфиг ESLint + React Hooks + Prettier
+│   ├── vite.config.ts      # Vite + @vitejs/plugin-react + Vitest
+│   ├── .nvmrc              # Фиксация версии Node.js 24.24.0
+│   └── README.md           # Краткая инструкция по папке
 └── README.md               # Этот файл
 ```
 
@@ -368,6 +412,86 @@ Prettier выбран как единый форматтер для TypeScript, 
 
 ---
 
+## Этап 3. Используем фреймворк (20 баллов)
+
+Проект этапа лежит в папке [`framework/`](./framework). Папки `native/` и `infra/` не изменялись — все три версии формы существуют независимо и наглядно показывают развитие проекта. React-версия сохраняет прежний внешний вид (те же стили и разметка по классам/aria-атрибутам) и поведение: валидацию, загрузку, вход с сохранением в `localStorage`/`sessionStorage`, восстановление сессии, выход, переключение пароля, соцсети, снегопад, конфетти, тост и пасхалку.
+
+### 📁 Структура `framework/`
+
+```text
+framework/
+├── index.html                  # Разметка с <div id="root"> и /src/main.tsx
+├── src/
+│   ├── main.tsx                # createRoot + StrictMode, импорт стилей
+│   ├── App.tsx                 # Композиция страницы и синхронизация body.blizzard
+│   ├── types.ts                # Общие типы данных
+│   ├── styles.css              # Стили из infra/ без визуальных изменений
+│   ├── components/             # AuthCard, Button, Checkbox, ConfettiLayer, Field,
+│   │                           # HelpSection, LoginForm, SessionPanel, SiteFooter,
+│   │                           # SiteHeader, Snowfall, SocialButtons, TextField, Toast
+│   ├── hooks/useEasterEgg.ts   # Пять кликов по логотипу → «метель»
+│   ├── lib/                    # validation, auth, storage, effects, format
+│   ├── store/authStore.ts      # Zustand: форма, ошибки, сессия, submit/logout
+│   ├── store/uiStore.ts        # Zustand: тост, конфетти, метель
+│   └── test/setup.ts           # jest-dom, cleanup, заглушка matchMedia
+├── tests/                      # 62 теста (8 файлов)
+├── .nvmrc                      # 24.24.0
+├── .prettierrc.json / .prettierignore
+├── .editorconfig / .gitattributes / .gitignore
+├── eslint.config.js            # ESLint 10 + typescript-eslint + react-hooks + react-refresh + prettier
+├── tsconfig.json               # Строгий TypeScript с jsx: react-jsx
+├── vite.config.ts              # Vite + @vitejs/plugin-react + Vitest (jsdom)
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+### ✅ Чек-лист этапа 3
+
+- **React и инфраструктура (5 б.)** — React 19.3.1 + React DOM 19.3.1; TypeScript 6 со строгим `tsconfig.json` и `jsx: react-jsx`; Vite 8 + `@vitejs/plugin-react`; ESLint 10 (flat config, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`, `eslint-config-prettier`); Prettier; Vitest 5 + jsdom. Готовый шаблон `my-app` не использован: конфигурация собрана вручную по образцу `infra/`.
+- **Стейт-менеджер (5 б.)** — Zustand 5: `authStore` (поля, ошибки, статус, загрузка, сессия, фокус/тряска, `submit`, `logout`, `restoreSession`) и `uiStore` (тост, конфетти, «метель»).
+- **Интерфейс (5 б.)** — 14 переиспользуемых компонентов (`Button` используется в форме, соцсетях и панели сессии; `TextField`/`Field` — для обоих полей), стили и доступность перенесены из `infra/`.
+- **Тестирование компонентов (5 б.)** — React Testing Library + `@testing-library/user-event` + `@testing-library/jest-dom`; 62 теста в 8 файлах, покрытие около 98% строк. Проверяются пользовательские сценарии всего приложения, Zustand-стор, переиспользуемые компоненты и эффекты.
+- **Дополнительно** — по договорённости выполнена обязательная часть; роутинг и новые страницы не добавлялись. Сохранены зимние эффекты и имитация запроса входа `simulateLogin`.
+
+### ❓ Почему выбран React?
+
+React 19 — актуальная стабильная версия с компонентной моделью, хуками, `createRoot`, `StrictMode` и поддержкой `ref` как обычного пропа. Компоненты естественно ложатся на разбиение интерфейса на переиспользуемые части, а TypeScript и Vite поддерживают JSX из коробки. Экосистема тестирования (React Testing Library) и стейт-менеджмента (Zustand) зрелая и хорошо документирована.
+
+### ❓ Почему не использован готовый бойлерплейт?
+
+Готовый шаблон `framework/my-app` был неотслеживаемым черновиком и удалён; конфигурация собрана вручную, чтобы контролировать каждую зависимость и сохранить единообразие с этапом 2: те же скрипты `serve`/`build`/`typecheck`/`lint`/`format`/`test`, тот же строгий `tsconfig.json`, те же правила ESLint/Prettier. Из готовых решений подключён только официальный `@vitejs/plugin-react` — он обеспечивает трансформацию JSX и Fast Refresh.
+
+### ❓ Почему выбран Zustand?
+
+- Минимум бойлерплейта: стор — это хук с состоянием и действиями, без провайдеров и экшенов.
+- Точечные селекторы (`useAuthStore((state) => state.email)`) уменьшают лишние ререндеры.
+- Удобно тестировать: `useAuthStore.getState()` позволяет проверять и вызывать действия напрямую, без оборачивания компонентов.
+- Два независимых стора разделяют доменную логику (`authStore`) и UI-эффекты (`uiStore`).
+
+Redux Toolkit для одного экрана избыточен; `Context + useReducer` возможен, но требует больше кода и ручной оптимизации подписок.
+
+### ❓ Почему свои компоненты, а не Ant Design / MUI?
+
+Цель этапа — сохранить интерфейс предыдущей части и показать разбиение на переиспользуемые компоненты. Свои `Button`, `Field`, `TextField`, `Checkbox` и остальные компоненты позволяют использовать готовый `styles.css` из `infra/` без переопределения темы сторонней библиотеки и не тянуть крупную зависимость ради одной формы. При этом сохранены доступность и семантика: `label`, `aria-invalid`, `aria-describedby`, `role="alert"`, `role="status"`, `aria-live`, `aria-pressed`.
+
+### ❓ Почему выбрана React Testing Library?
+
+- RTL тестирует компоненты через доступные пользователю роли, подписи и события — это ближе к реальному использованию и заодно проверяет доступность.
+- `@testing-library/user-event` имитирует клики и ввод, `@testing-library/jest-dom` даёт читаемые матчеры (`toBeInTheDocument`, `toHaveAttribute`, `toBeDisabled`).
+- RTL 16 совместима с React 19 и работает в Vitest + jsdom, уже настроенных на этапе 2; покрытие собирается тем же `@vitest/coverage-v8`.
+- В `src/test/setup.ts` подключены jest-dom, `cleanup` и заглушка `matchMedia`; в `tests/helpers.tsx` — сброс Zustand-сторов и Web Storage.
+
+Тестами покрыты:
+
+- `tests/App.test.tsx` — рендер, пустая отправка и фокус, blur-валидация, короткий пароль, загрузка/неверные данные, успешный вход с конфетти/тостом/`localStorage`, `sessionStorage` без галочки, восстановление сессии, выход, переключатель пароля, соцсети, пасхалка;
+- `tests/authStore.test.ts` — юнит-тесты Zustand-стора (валидация, `submit`, устаревший ответ после выхода, `logout`, `restoreSession`);
+- `tests/Button.test.tsx`, `tests/TextField.test.tsx` — переиспользуемые компоненты;
+- `tests/effects.test.tsx` — `Snowfall`, `ConfettiLayer`, `Toast`, `uiStore`, `prefers-reduced-motion`;
+- `tests/validation.test.ts`, `tests/auth.test.ts`, `tests/storage.test.ts` — валидация, демо-аккаунт, Web Storage.
+
+---
+
 ## 🧪 Проверка вручную
 
 ### Этап 1 — `native/`
@@ -388,8 +512,16 @@ Prettier выбран как единый форматтер для TypeScript, 
 3. Выполните `npm run build` — появится папка `dist/` со сборкой; `npm run preview` покажет её на <http://localhost:4173/>.
 4. `npm run test:coverage` строит отчёт покрытия в `coverage/` (около 95% строк).
 
+### Этап 3 — `framework/`
+
+1. В папке `framework` выполните `npm ci`, затем `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test` — все проверки проходят без ошибок (62 теста).
+2. Запустите `npm run serve` и откройте <http://localhost:5173/> — форма выглядит и работает так же, как `native/` и `infra/`.
+3. Проверьте вход `student@edu.hse.ru` / `HSE2026!` (с конфетти, тостом и панелью сессии), перезагрузку с восстановлением сессии, выход, переключатель пароля, кнопки соцсетей и 5 кликов по логотипу (пасхалка «метель»).
+4. Выполните `npm run build` и `npm run preview` — сборка откроется на <http://localhost:4173/>.
+5. `npm run test:coverage` покажет покрытие (около 98% строк).
+
 ---
 
 ## 🗺 Следующие этапы
 
-- `framework/` — разработка с фреймворком (следующий этап).
+Все три этапа сквозного проекта реализованы в отдельных папках: `native/` → `infra/` → `framework/`.
