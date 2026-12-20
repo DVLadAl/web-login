@@ -1,25 +1,177 @@
-<html>
-    <head>
-        <title>Форма авторизации</title>
-        <link rel="stylesheet" href="./styles.css" />
-    </head>
-    <body>
-        <header>Шапка</header>
-        <main class="main">
-            <div class="card">
-            <h4>Войти с помощью кнопок</h4>
-            <button>Войти через Google</button>
-            <button>Войти через Yandex</button>
-            <h4>Войти, используя пароль</h4>
-            <input type="email" placeholder="Введите почту" />
-            <input type="password" placeholder="Введите пароль"/>
-            <div>
-                <input type="checkbox" /> 
-                <label>Запомнить пароль!</label>    
-            </div>
-            <button>Войти</button>
-            </div>
-        </main>
-        <footer>Подвал</footer>
-    </body>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="WinterGate — интерактивная форма авторизации: HTML, CSS и JavaScript без фреймворков." />
+    <meta name="theme-color" content="#0b1020" />
+    <title>WinterGate — вход в аккаунт</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%84%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./script.js" defer></script>
+</head>
+<body id="top">
+    <a class="skip-link" href="#login-form">Перейти к форме входа</a>
+
+    <!-- Декоративный фон: сияние и снегопад. Скрыт от скринридеров. -->
+    <div class="backdrop" aria-hidden="true">
+        <div class="backdrop__glow backdrop__glow--one"></div>
+        <div class="backdrop__glow backdrop__glow--two"></div>
+        <div class="snowfall" id="snowfall"></div>
+        <div class="snowfall snowfall--extra" id="snowfall-extra"></div>
+    </div>
+
+    <header class="site-header">
+        <a class="logo" id="logo" href="#top" aria-label="WinterGate — наверх страницы">
+            <span class="logo__icon" aria-hidden="true">❄</span>
+            <span class="logo__text">Winter<span class="logo__accent">Gate</span></span>
+        </a>
+        <nav class="site-nav" aria-label="Основная навигация">
+            <a class="site-nav__link" href="#login-card">Вход</a>
+            <a class="site-nav__link" href="#help">Помощь</a>
+        </nav>
+    </header>
+
+    <main class="page">
+        <section class="auth" id="login-card" aria-labelledby="auth-title">
+            <article class="card">
+                <header class="card__header">
+                    <p class="card__eyebrow">Зимняя сессия открыта</p>
+                    <h1 class="card__title" id="auth-title">Вход в аккаунт</h1>
+                    <p class="card__subtitle">
+                        Войдите, чтобы продолжить обучение. Используйте почту или один из сервисов ниже.
+                    </p>
+                </header>
+
+                <section class="social" aria-labelledby="social-title">
+                    <h2 class="social__title" id="social-title">Войти с помощью</h2>
+                    <div class="social__list" role="group" aria-label="Вход через социальные сети">
+                        <button class="btn btn--social" type="button" data-provider="Google">
+                            <span class="social__icon social__icon--google" aria-hidden="true">G</span>
+                            <span>Google</span>
+                        </button>
+                        <button class="btn btn--social" type="button" data-provider="Yandex">
+                            <span class="social__icon social__icon--yandex" aria-hidden="true">Я</span>
+                            <span>Яндекс</span>
+                        </button>
+                    </div>
+                </section>
+
+                <div class="divider" role="separator" aria-hidden="true">
+                    <span class="divider__text">или по почте</span>
+                </div>
+
+                <form class="form" id="login-form" novalidate>
+                    <div class="field">
+                        <label class="field__label" for="email">Электронная почта</label>
+                        <input
+                            class="field__input"
+                            id="email"
+                            name="email"
+                            type="email"
+                            inputmode="email"
+                            placeholder="student@edu.hse.ru"
+                            autocomplete="username"
+                            spellcheck="false"
+                            required
+                            aria-describedby="email-error"
+                        />
+                        <p class="field__error" id="email-error" role="alert" aria-live="polite"></p>
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label" for="password">Пароль</label>
+                        <div class="field__control">
+                            <input
+                                class="field__input field__input--password"
+                                id="password"
+                                name="password"
+                                type="password"
+                                placeholder="Введите пароль"
+                                autocomplete="current-password"
+                                minlength="8"
+                                maxlength="64"
+                                required
+                                aria-describedby="password-hint password-error"
+                            />
+                            <button
+                                class="password-toggle"
+                                id="toggle-password"
+                                type="button"
+                                aria-label="Показать пароль"
+                                aria-pressed="false"
+                                aria-controls="password"
+                            >
+                                <span class="password-toggle__icon" aria-hidden="true">👁</span>
+                            </button>
+                        </div>
+                        <p class="field__hint" id="password-hint">Минимум 8 символов, хотя бы одна буква и одна цифра.</p>
+                        <p class="field__error" id="password-error" role="alert" aria-live="polite"></p>
+                    </div>
+
+                    <div class="field field--inline">
+                        <input class="checkbox" id="remember" name="remember" type="checkbox" />
+                        <label class="checkbox__label" for="remember">Сохранять сессию</label>
+                    </div>
+
+                    <button class="btn btn--primary" id="submit-btn" type="submit">
+                        <span class="btn__text">Войти</span>
+                        <span class="btn__spinner" aria-hidden="true"></span>
+                    </button>
+
+                    <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
+                </form>
+
+                <section class="session" id="session-panel" aria-labelledby="session-title" hidden>
+                    <div class="session__head">
+                        <h2 class="session__title" id="session-title">Активная сессия</h2>
+                        <span class="session__badge" aria-hidden="true">online</span>
+                    </div>
+                    <dl class="session__list">
+                        <div class="session__row">
+                            <dt>Почта</dt>
+                            <dd id="session-email"></dd>
+                        </div>
+                        <div class="session__row">
+                            <dt>Данные сохранены в</dt>
+                            <dd id="session-storage"></dd>
+                        </div>
+                        <div class="session__row">
+                            <dt>Время входа</dt>
+                            <dd id="session-time"></dd>
+                        </div>
+                    </dl>
+                    <p class="session__note">Пароль сохранён в паре с почтой и восстановлен в поле ввода.</p>
+                    <button class="btn btn--ghost" id="logout-btn" type="button">Выйти</button>
+                </section>
+
+                <details class="help" id="help">
+                    <summary class="help__summary">Нужна помощь?</summary>
+                    <div class="help__body">
+                        <p>Это учебный проект, поэтому вход работает только с демо-аккаунтом:</p>
+                        <ul class="help__list">
+                            <li>почта: <code class="code">student@edu.hse.ru</code></li>
+                            <li>пароль: <code class="code">HSE2026!</code></li>
+                        </ul>
+                        <p>
+                            Если включить «Сохранять сессию», пара почта–пароль останется в
+                            <code class="code">localStorage</code> и после перезапуска браузера.
+                            Без галочки данные живут только до закрытия вкладки
+                            (<code class="code">sessionStorage</code>).
+                        </p>
+                    </div>
+                </details>
+            </article>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p class="site-footer__text">
+            © 2026 WinterGate · Учебный проект НИУ ВШЭ · Сделано на нативных HTML, CSS и JavaScript
+        </p>
+    </footer>
+
+    <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
 </html>
